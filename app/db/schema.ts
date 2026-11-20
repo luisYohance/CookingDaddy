@@ -17,13 +17,13 @@ import { relations } from "drizzle-orm";
 
 const neonAuthSchema = pgSchema("neon_auth");
 
-export const usersSync = neonAuthSchema.table("users_sync", {
+export const usersSync = neonAuthSchema.table("user", {
   id: text("id").primaryKey(),
   name: text("name"),
   email: text("email"),
-  createdAt: timestamp("created_at"),
-  updatedAt: timestamp("updated_at"),
-  deletedAt: timestamp("deleted_at"),
+  emailVerified: boolean("emailVerified"),
+  createdAt: timestamp("createdAt"),
+  updatedAt: timestamp("updatedAt"),
 });
 
 // ---- Your app's schema ----
@@ -34,26 +34,26 @@ export const recipes = pgTable("recipes", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
-  imageUrl: text("image_url"),
+  imageUrl: text("imageUrl"),
 
-  authorId: text("author_id")
+  authorId: text("authorId")
     .notNull()
     .references(() => usersSync.id, { onDelete: "cascade" }),
 
-  prepTimeMinutes: integer("prep_time_minutes"),
-  cookTimeMinutes: integer("cook_time_minutes"),
+  prepTimeMinutes: integer("prepTimeMinutes"),
+  cookTimeMinutes: integer("cookTimeMinutes"),
   servings: integer("servings"),
   difficulty: difficultyEnum("difficulty").default("medium"),
 
-  isPublic: boolean("is_public").notNull().default(true),
+  isPublic: boolean("isPublic").notNull().default(true),
 
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
 });
 
 export const ingredients = pgTable("ingredients", {
   id: uuid("id").primaryKey().defaultRandom(),
-  recipeId: uuid("recipe_id")
+  recipeId: uuid("recipeId")
     .notNull()
     .references(() => recipes.id, { onDelete: "cascade" }),
 
@@ -61,18 +61,18 @@ export const ingredients = pgTable("ingredients", {
   quantity: real("quantity"),
   unit: varchar("unit", { length: 50 }),
   notes: text("notes"),
-  sortOrder: integer("sort_order").notNull().default(0),
+  sortOrder: integer("sortOrder").notNull().default(0),
 });
 
 export const steps = pgTable("steps", {
   id: uuid("id").primaryKey().defaultRandom(),
-  recipeId: uuid("recipe_id")
+  recipeId: uuid("recipeId")
     .notNull()
     .references(() => recipes.id, { onDelete: "cascade" }),
 
-  stepNumber: integer("step_number").notNull(),
+  stepNumber: integer("stepNumber").notNull(),
   instruction: text("instruction").notNull(),
-  imageUrl: text("image_url"),
+  imageUrl: text("imageUrl"),
 });
 
 export const tags = pgTable("tags", {
@@ -80,11 +80,11 @@ export const tags = pgTable("tags", {
   name: varchar("name", { length: 100 }).notNull().unique(),
 });
 
-export const recipeTags = pgTable("recipe_tags", {
-  recipeId: uuid("recipe_id")
+export const recipeTags = pgTable("recipeTags", {
+  recipeId: uuid("recipeId")
     .notNull()
     .references(() => recipes.id, { onDelete: "cascade" }),
-  tagId: uuid("tag_id")
+  tagId: uuid("tagId")
     .notNull()
     .references(() => tags.id, { onDelete: "cascade" }),
 });
