@@ -1,11 +1,20 @@
-import { Input } from "@/components/ui/input";
-import { usersSync } from "@/app/db/schema";
-import { eq } from "drizzle-orm";
-import { db } from "@/app/db/drizzle";
 import { recipes } from "@/app/db/schema";
+import { db } from "@/app/db/drizzle";
+import { ilike } from "drizzle-orm";
 import { Suspense } from "react";
-async function RecipesList() {
-  const recipearray = await db.select().from(recipes);
+import SearchBar from "./searchbar";
+
+export const instant = false;
+
+async function RecipesList({ query }: { query: string }) {
+  const recipearray = await db
+    .select()
+    .from(recipes)
+    .where(query ? ilike(recipes.title, `%${query}%`) : undefined);
+
+  if (recipearray.length === 0) {
+    return <p className="p-6 text-foreground/60">No recipes found.</p>;
+  }
 
   return (
     <div
@@ -13,9 +22,10 @@ async function RecipesList() {
       className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 p-6"
     >
       {recipearray.map((i) => (
-        <div
+        <a
           key={i.id}
           className="rounded-lg border border-foreground/10 overflow-hidden bg-foreground/5 flex flex-col"
+          href={`/recipes/${i.id}`}
         >
           <img
             src={i.imageUrl ?? "/placeholder.png"}
@@ -28,23 +38,26 @@ async function RecipesList() {
               {i.description}
             </p>
           </div>
-        </div>
+        </a>
       ))}
     </div>
   );
 }
 
-export default function RecipesPage() {
+export default async function RecipesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+
   return (
     <div className="p-6">
       <h1 className="text-6xl">Search for recipes</h1>
-      <Input
-        className="inline-block border-1 border-foreground bg-foreground/10"
-        placeholder="Search for new recipes"
-      />
+      <SearchBar />
 
-      <Suspense fallback={null}>
-        <RecipesList />
+      <Suspense fallback={null} key={q}>
+        <RecipesList query={q ?? ""} />
       </Suspense>
     </div>
   );

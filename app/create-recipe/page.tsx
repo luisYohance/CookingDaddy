@@ -127,7 +127,7 @@ export default function NewRecipePage() {
                     <SelectContent>
                       <SelectGroup>
                         {difficultyarray.map((item) => (
-                          <SelectItem key={item.value} value={item.value}>
+                          <SelectItem key={item.value} value={item.label}>
                             {item.label}
                           </SelectItem>
                         ))}
