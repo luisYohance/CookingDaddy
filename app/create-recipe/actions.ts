@@ -7,8 +7,8 @@ import { auth } from "@/lib/auth/server"; // adjust to your Neon Auth setup
 
 export async function createRecipe(formData: FormData) {
   const { data: session } = await auth.getSession();
-  const user = session.user;
-  if (!session || !user) {
+  const user = session?.user;
+  if (!user) {
     throw new Error("You must be signed in to create a recipe.");
   }
   const authorId = user.id;

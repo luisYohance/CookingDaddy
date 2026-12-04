@@ -49,8 +49,8 @@ async function YourRecipes({ userId }: { userId: string }) {
 
 async function SessionUI() {
   const { data: session } = await auth.getSession();
-
-  if (!session)
+  const user = session?.user;
+  if (!user)
     return (
       <div className="pt-6">
         <div className="m-4 justify-center items-center flex flex-col">
@@ -86,9 +86,9 @@ async function SessionUI() {
         className="bg-foreground max-w-screen text-white mt-6 gap-6 p-6 flex items-center justify-start"
       >
         <Avatar className="size-30 md:size-60 shrink-0">
-          <AvatarImage src={session.user.image} alt={session.user.name} />
+          <AvatarImage src={user.image ?? undefined} alt={user.name} />
           <AvatarFallback className="text-6xl md:text-8xl">
-            {session.user.name.slice(0, 2).toUpperCase()}
+            {user.name.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
         <div>
@@ -96,7 +96,7 @@ async function SessionUI() {
             Let's get cookin',
           </h1>
           <h1 className="text-6xl text-secondary md:text-8xl font-semibold truncate">
-            {session.user.name}
+            {user.name}
           </h1>
         </div>
       </div>
@@ -108,7 +108,7 @@ async function SessionUI() {
       </div>
 
       <Suspense fallback={null}>
-        <YourRecipes userId={session.user.id} />
+        <YourRecipes userId={user.id} />
       </Suspense>
     </div>
   );

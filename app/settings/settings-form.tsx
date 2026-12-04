@@ -63,7 +63,7 @@ export function SettingsForm({ user }: { user: SettingsUser }) {
     }
 
     startUsernameTransition(async () => {
-      const { error } = await authClient.updateUser({ username: trimmed });
+      const { error } = await authClient.updateUser({ name: trimmed });
 
       if (error) {
         toast.error(error.message ?? "Could not update username.");
