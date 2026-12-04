@@ -22,9 +22,7 @@ async function SessionUI() {
           </AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-base md:text-lg text-muted-foreground">
-            Let's get cookin',
-          </h1>
+          <h1 className="text-base md:text-lg">Let's get cookin',</h1>
           <h1 className="text-6xl md:text-8xl font-semibold truncate">
             {session.user.name}
           </h1>

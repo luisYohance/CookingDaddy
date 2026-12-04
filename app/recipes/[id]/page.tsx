@@ -1,7 +1,8 @@
 // app/recipes/[id]/page.tsx
-import { getRecipeById } from "./actions";
+import { getRecipeById, ownership, removeRecipe } from "./actions";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
 export const instant = false;
 export default async function RecipePage({
   params,
@@ -9,8 +10,11 @@ export default async function RecipePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const recipe = await getRecipeById(id);
-
+  const [recipe, isOwner] = await Promise.all([
+    getRecipeById(id),
+    ownership(id),
+  ]);
+  const deleteRecipeWithId = removeRecipe.bind(null, id);
   if (!recipe) {
     notFound();
   }
@@ -27,7 +31,20 @@ export default async function RecipePage({
         )}
 
         <div>
-          <h1 className="text-4xl font-bold">{recipe.title}</h1>
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="text-4xl font-bold">{recipe.title}</h1>
+            {isOwner && (
+              <form action={deleteRecipeWithId}>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  aria-label="Delete recipe"
+                >
+                  <u>Delete Recipe ✕</u>
+                </Button>
+              </form>
+            )}
+          </div>
           {recipe.description && (
             <p className="text-foreground/70 mt-2">{recipe.description}</p>
           )}

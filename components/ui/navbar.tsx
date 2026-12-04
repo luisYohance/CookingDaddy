@@ -2,6 +2,8 @@ import Image from "next/image";
 import { auth } from "@/lib/auth/server";
 import { Suspense, lazy } from "react";
 import { LogOutMenuLink } from "./logout";
+import { redirect } from "next/navigation";
+import Link from "next/link";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -19,7 +21,7 @@ async function NavMenu() {
       {session ? (
         <NavigationMenuList className="gap-3 md:gap-6">
           <NavigationMenuItem>
-            <NavigationMenuTrigger className="text-base md:text-2xl">
+            {/* <NavigationMenuTrigger className="text-base md:text-2xl">
               My Account
             </NavigationMenuTrigger>
             <NavigationMenuContent>
@@ -30,7 +32,18 @@ async function NavMenu() {
               <NavigationMenuLink href="/my-recipes">
                 My Recipes
               </NavigationMenuLink>
-            </NavigationMenuContent>
+            </NavigationMenuContent> */}
+            <NavigationMenuLink className="text-base md:text-2xl" href="/">
+              Home
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink
+              className="text-base md:text-2xl"
+              href="/settings"
+            >
+              Settings
+            </NavigationMenuLink>
           </NavigationMenuItem>
           <NavigationMenuItem>
             <NavigationMenuLink
@@ -69,12 +82,13 @@ async function NavMenu() {
 }
 
 export default async function NavBar() {
+  const backToHome = redirect.bind(null, "/");
   return (
     <div
       className="w-full px-5 pr-[4rem] flex items-center justify-between bg-background border-b-4 border-foreground"
       id="navbar"
     >
-      <a href="." className="flex items-center gap-2" id="branding">
+      <Link href="/" className="flex items-center gap-2" id="branding">
         <img
           className="h-14 w-14 min-h-14 min-w-14 md:h-20 md:w-20 p-1 md:p-2 flex-shrink-0"
           src="/assets/logo.svg"
@@ -83,7 +97,7 @@ export default async function NavBar() {
         <h1 className="text-2xl md:text-[3rem] hidden md:block">
           CookingDaddy
         </h1>
-      </a>
+      </Link>
 
       <Suspense fallback={null}>
         <NavMenu />
