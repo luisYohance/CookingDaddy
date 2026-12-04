@@ -1,8 +1,19 @@
 // app/recipes/[id]/page.tsx
-import { getRecipeById, ownership, removeRecipe } from "./actions";
+import {
+  getRecipeById,
+  ownership,
+  removeRecipe,
+  getCommentsForRecipe, // NEW
+  addComment, // NEW
+  deleteComment, // NEW
+} from "./actions";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth/server"; // NEW
+import { CommentForm } from "./comment-form"; // NEW
+import { CommentList } from "./comment-list"; // NEW
+
 export const instant = false;
 export default async function RecipePage({
   params,
@@ -10,14 +21,21 @@ export default async function RecipePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [recipe, isOwner] = await Promise.all([
+  const [recipe, isOwner, comments, session] = await Promise.all([
     getRecipeById(id),
     ownership(id),
+    getCommentsForRecipe(id), // NEW
+    auth.getSession(), // NEW
   ]);
   const deleteRecipeWithId = removeRecipe.bind(null, id);
+  const addCommentWithId = addComment.bind(null, id); // NEW
+  const deleteCommentWithId = deleteComment.bind(null, id); // NEW
+
   if (!recipe) {
     notFound();
   }
+
+  const currentUserId = session.data?.user?.id ?? null; // NEW
 
   return (
     <Suspense fallback={null}>
@@ -121,6 +139,30 @@ export default async function RecipePage({
             By {recipe.author.name ?? recipe.author.email}
           </p>
         )}
+
+        {/* NEW: comments section */}
+        <section className="flex flex-col gap-4 border-t border-foreground/10 pt-6">
+          <h2 className="text-2xl font-semibold">
+            Comments {comments.length > 0 && `(${comments.length})`}
+          </h2>
+
+          {currentUserId ? (
+            <CommentForm action={addCommentWithId} />
+          ) : (
+            <p className="text-sm text-foreground/60">
+              <a href="/auth/sign-in" className="underline">
+                Sign in
+              </a>{" "}
+              to leave a comment.
+            </p>
+          )}
+
+          <CommentList
+            comments={comments}
+            currentUserId={currentUserId}
+            onDelete={deleteCommentWithId}
+          />
+        </section>
       </div>
     </Suspense>
   );

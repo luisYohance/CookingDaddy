@@ -15,7 +15,7 @@ export async function createRecipe(formData: FormData) {
 
   const title = formData.get("title") as string | null;
   const description = formData.get("description") as string | null;
-  const imageUrl = formData.get("imageUrl") as string | null;
+  const imageUrl = (formData.get("imageUrl") as string | null) || null; // CHANGED: now populated by UploadThing, can be empty string
   const prepTimeMinutes = Number(formData.get("prepTimeMinutes")) || null;
   const cookTimeMinutes = Number(formData.get("cookTimeMinutes")) || null;
   const servings = Number(formData.get("servings")) || null;
@@ -36,6 +36,7 @@ export async function createRecipe(formData: FormData) {
   const ingredientUnits = formData.getAll("ingredientUnit") as string[];
 
   const stepInstructions = formData.getAll("stepInstruction") as string[];
+  const stepImageUrls = formData.getAll("stepImageUrl") as string[]; // NEW
 
   const [newRecipe] = await db
     .insert(recipes)
@@ -75,6 +76,7 @@ export async function createRecipe(formData: FormData) {
         recipeId: newRecipe.id,
         stepNumber: i + 1,
         instruction,
+        imageUrl: stepImageUrls[i] || null, // NEW
       }))
       .filter((s) => s.instruction?.trim());
 

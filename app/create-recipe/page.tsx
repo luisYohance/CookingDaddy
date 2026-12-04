@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { createRecipe } from "./actions";
 import { Button } from "@/components/ui/button";
+import { ImageUploadField } from "@/components/uploadthing/image-upload-field"; // NEW
 import {
   Field,
   FieldDescription,
@@ -72,13 +73,13 @@ export default function NewRecipePage() {
                   />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="imageUrl">Image URL</FieldLabel>
-                  <Input
-                    className="border-foreground border-1"
-                    id="imageUrl"
+                  <FieldLabel htmlFor="imageUrl">Recipe Photo</FieldLabel>
+                  {/* CHANGED: was a raw "Image URL" text input, now an UploadThing upload
+                      that writes the resulting URL into a hidden `imageUrl` field. */}
+                  <ImageUploadField
                     name="imageUrl"
-                    type="url"
-                    required
+                    endpoint="recipeImageUploader"
+                    label="Recipe photo"
                   />
                 </Field>
                 <Field>
@@ -127,8 +128,8 @@ export default function NewRecipePage() {
                     <SelectContent>
                       <SelectGroup>
                         {difficultyarray.map((item) => (
-                          <SelectItem key={item.value} value={item.label}>
-                            {item.label}
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.value}
                           </SelectItem>
                         ))}
                       </SelectGroup>
@@ -192,10 +193,18 @@ export default function NewRecipePage() {
                         <span className="pt-2 text-sm text-muted-foreground">
                           {i + 1}.
                         </span>
-                        <Textarea
-                          className="border-foreground border-1"
-                          name="stepInstruction"
-                        />
+                        <div className="flex flex-col gap-2 flex-1">
+                          <Textarea
+                            className="border-foreground border-1"
+                            name="stepInstruction"
+                          />
+                          {/* NEW: optional photo for this step */}
+                          <ImageUploadField
+                            name="stepImageUrl"
+                            endpoint="stepImageUploader"
+                            label={`Step ${i + 1} photo`}
+                          />
+                        </div>
                         <Button
                           type="button"
                           variant="outline"

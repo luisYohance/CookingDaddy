@@ -18,7 +18,7 @@ import { relations } from "drizzle-orm";
 const neonAuthSchema = pgSchema("neon_auth");
 
 export const usersSync = neonAuthSchema.table("user", {
-  id: text("id").primaryKey(),
+  id: uuid("id").primaryKey(),
   name: text("name"),
   email: text("email"),
   emailVerified: boolean("emailVerified"),
@@ -36,7 +36,7 @@ export const recipes = pgTable("recipes", {
   description: text("description"),
   imageUrl: text("imageUrl"),
 
-  authorId: text("authorId")
+  authorId: uuid("authorId")
     .notNull()
     .references(() => usersSync.id, { onDelete: "cascade" }),
 
@@ -89,6 +89,22 @@ export const recipeTags = pgTable("recipeTags", {
     .references(() => tags.id, { onDelete: "cascade" }),
 });
 
+// NEW: comments on a recipe
+export const comments = pgTable("comments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  recipeId: uuid("recipeId")
+    .notNull()
+    .references(() => recipes.id, { onDelete: "cascade" }),
+  authorId: uuid("authorId")
+    .notNull()
+    .references(() => usersSync.id, { onDelete: "cascade" }),
+
+  content: text("content").notNull(),
+
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+});
+
 // ---- Relations ----
 
 export const recipesRelations = relations(recipes, ({ one, many }) => ({
@@ -99,6 +115,7 @@ export const recipesRelations = relations(recipes, ({ one, many }) => ({
   ingredients: many(ingredients),
   steps: many(steps),
   recipeTags: many(recipeTags),
+  comments: many(comments), // NEW
 }));
 
 export const ingredientsRelations = relations(ingredients, ({ one }) => ({
@@ -123,5 +140,17 @@ export const recipeTagsRelations = relations(recipeTags, ({ one }) => ({
   tag: one(tags, {
     fields: [recipeTags.tagId],
     references: [tags.id],
+  }),
+}));
+
+// NEW: comments relations
+export const commentsRelations = relations(comments, ({ one }) => ({
+  recipe: one(recipes, {
+    fields: [comments.recipeId],
+    references: [recipes.id],
+  }),
+  author: one(usersSync, {
+    fields: [comments.authorId],
+    references: [usersSync.id],
   }),
 }));

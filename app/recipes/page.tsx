@@ -53,7 +53,7 @@ export default async function RecipesPage({
 
   return (
     <div className="p-6">
-      <h1 className="text-6xl">Search for recipes</h1>
+      <h1 className="text-6xl pb-5">Search for recipes</h1>
       <SearchBar />
 
       <Suspense fallback={null} key={q}>

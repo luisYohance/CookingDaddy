@@ -11,8 +11,9 @@ import {
   recipeTags,
   tags,
   usersSync,
+  comments, // NEW
 } from "@/app/db/schema";
-import { eq, asc, and } from "drizzle-orm";
+import { eq, asc, and, desc } from "drizzle-orm";
 
 export async function getRecipeById(id: string) {
   const recipeResult = await db
@@ -88,4 +89,63 @@ export async function ownership(id: string) {
     .limit(1);
 
   return result.length > 0;
+}
+
+// ---- NEW: comments ----
+
+export async function getCommentsForRecipe(recipeId: string) {
+  const rows = await db
+    .select({
+      id: comments.id,
+      content: comments.content,
+      createdAt: comments.createdAt,
+      authorId: comments.authorId,
+      author: {
+        id: usersSync.id,
+        name: usersSync.name,
+        email: usersSync.email,
+      },
+    })
+    .from(comments)
+    .leftJoin(usersSync, eq(comments.authorId, usersSync.id))
+    .where(eq(comments.recipeId, recipeId))
+    .orderBy(desc(comments.createdAt));
+
+  return rows;
+}
+
+export async function addComment(recipeId: string, formData: FormData) {
+  const { data: session } = await auth.getSession();
+  if (!session?.user) {
+    throw new Error("You must be signed in to comment.");
+  }
+
+  const content = (formData.get("content") as string | null)?.trim();
+  if (!content) {
+    throw new Error("Comment cannot be empty.");
+  }
+
+  await db.insert(comments).values({
+    recipeId,
+    authorId: session.user.id,
+    content,
+  });
+
+  revalidatePath(`/recipes/${recipeId}`);
+}
+
+export async function deleteComment(recipeId: string, formData: FormData) {
+  const { data: session } = await auth.getSession();
+  if (!session?.user) return;
+
+  const commentId = formData.get("commentId") as string | null;
+  if (!commentId) return;
+
+  await db
+    .delete(comments)
+    .where(
+      and(eq(comments.id, commentId), eq(comments.authorId, session.user.id)),
+    );
+
+  revalidatePath(`/recipes/${recipeId}`);
 }

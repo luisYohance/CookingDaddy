@@ -85,7 +85,7 @@ export default async function NavBar() {
   const backToHome = redirect.bind(null, "/");
   return (
     <div
-      className="w-full px-5 pr-[4rem] flex items-center justify-between bg-background border-b-4 border-foreground"
+      className="w-full px-5 pr-[4rem] flex items-center justify-between bg-background border-b-4 border-foreground sticky top-0 z-50"
       id="navbar"
     >
       <Link href="/" className="flex items-center gap-2" id="branding">
