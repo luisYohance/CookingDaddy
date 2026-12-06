@@ -21,6 +21,7 @@ export const usersSync = neonAuthSchema.table("user", {
   id: uuid("id").primaryKey(),
   name: text("name"),
   email: text("email"),
+  image: text("image"),
   emailVerified: boolean("emailVerified"),
   createdAt: timestamp("createdAt"),
   updatedAt: timestamp("updatedAt"),

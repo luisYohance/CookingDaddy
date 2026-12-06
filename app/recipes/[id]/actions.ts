@@ -91,8 +91,6 @@ export async function ownership(id: string) {
   return result.length > 0;
 }
 
-// ---- NEW: comments ----
-
 export async function getCommentsForRecipe(recipeId: string) {
   const rows = await db
     .select({
@@ -104,6 +102,7 @@ export async function getCommentsForRecipe(recipeId: string) {
         id: usersSync.id,
         name: usersSync.name,
         email: usersSync.email,
+        image: usersSync.image,
       },
     })
     .from(comments)
