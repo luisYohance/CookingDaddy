@@ -43,11 +43,11 @@ export function CommentList({
             <div className="flex flex-start gap-2 items-center">
               <Avatar>
                 <AvatarImage
-                  src={comment.author?.image ?? null}
-                  alt={comment.author?.name}
+                  src={comment.author?.image ?? undefined}
+                  alt={comment.author?.name ?? undefined}
                 />
                 <AvatarFallback>
-                  {comment.author?.name.slice(0, 2).toUpperCase()}
+                  {comment.author?.name?.slice(0, 2).toUpperCase() ?? "?"}
                 </AvatarFallback>
               </Avatar>
               <span className="text-sm font-semibold">
