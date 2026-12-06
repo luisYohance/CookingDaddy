@@ -44,7 +44,7 @@ export default function NewRecipePage() {
     setStepRows((rows) => rows.filter((rowId) => rowId !== id));
 
   return (
-    <div className="new-recipe-container p-6">
+    <div className="new-recipe-container p-6 w-full justify-center flex">
       <div className="w-full max-w-md">
         <form action={createRecipe}>
           <FieldGroup>
